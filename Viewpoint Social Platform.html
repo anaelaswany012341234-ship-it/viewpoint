@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viewpoint | فيوبوينت</title>
+    <!-- Google Fonts: Cairo & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@500;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obs: {
+                            bg: '#070E0D',
+                            surface: '#0F1A18',
+                            card: '#13221E',
+                            hover: '#1A2E29',
+                            border: '#1F3A33',
+                            emerald: '#10B981',
+                            teal: '#14B8A6',
+                            amber: '#F59E0B',
+                            orange: '#EA580C',
+                        },
+                        warm: {
+                            bg: '#F6F4EE',
+                            card: '#FFFFFF',
+                            surface: '#EFECE3',
+                            border: '#E2DDD0',
+                            text: '#142420',
+                            muted: '#5A6D68',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            overflow-x: hidden;
+        }
+        .glass-dark {
+            background: rgba(19, 34, 30, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .glass-light {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+        }
+        .warm-gradient {
+            background: linear-gradient(135deg, #F59E0B 0%, #EA580C 100%);
+        }
+        .emerald-gradient {
+            background: linear-gradient(135deg, #10B981 0%, #14B8A6 100%);
+        }
+        .story-ring {
+            background: linear-gradient(135deg, #F59E0B, #EA580C, #10B981);
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #1F3A33; border-radius: 99px; }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up { animation: fadeUp 0.25s ease-out forwards; }
+    </style>
+</head>
+<body class="bg-warm-bg text-warm-text dark:bg-obs-bg dark:text-emerald-50 transition-colors duration-300 min-h-screen">
+
+    <!-- Subtle Ambient Glow -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute -top-40 -right-40 w-96 h-96 rounded-full bg-emerald-500/10 blur-3xl"></div>
+        <div class="absolute top-1/3 -left-40 w-96 h-96 rounded-full bg-amber-500/10 blur-3xl"></div>
+    </div>
+
+    <!-- ==================== AUTH / ONBOARDING SCREEN ==================== -->
+    <div id="authScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-warm-bg dark:bg-obs-bg overflow-y-auto">
+        <div class="w-full max-w-md bg-white/95 dark:bg-obs-card/95 backdrop-blur-xl rounded-3xl border border-warm-border dark:border-obs-border shadow-2xl p-6 sm:p-8 animate-fade-up my-auto">
+            <!-- Brand Header -->
+            <div class="flex flex-col items-center text-center mb-5">
+                <div class="w-16 h-16 rounded-2xl warm-gradient flex items-center justify-center shadow-lg shadow-amber-500/20 mb-3 rotate-3">
+                    <svg class="w-9 h-9 text-white -rotate-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                        <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                    </svg>
+                </div>
+                <h1 class="font-inter text-3xl font-extrabold tracking-tight bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-400 bg-clip-text text-transparent">
+                    Viewpoint
+                </h1>
+                <p class="text-sm text-warm-muted dark:text-emerald-200/70 mt-1">مساحتك العصرية لمشاركة اللحظات والأفكار</p>
+            </div>
+
+            <!-- Connection Mode Badge -->
+            <div class="flex justify-center mb-4">
+                <span id="connStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/20">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    جاري تهيئة الاتصال...
+                </span>
+            </div>
+
+            <!-- Auth Mode Tabs (Login / Signup) -->
+            <div class="flex bg-warm-surface dark:bg-obs-surface p-1 rounded-2xl mb-3">
+                <button id="authTabLogin" type="button" onclick="setAuthMode('login')" class="flex-1 py-2 text-sm font-bold rounded-xl transition emerald-gradient text-white shadow">تسجيل الدخول</button>
+                <button id="authTabSignup" type="button" onclick="setAuthMode('signup')" class="flex-1 py-2 text-sm font-bold rounded-xl transition text-warm-muted dark:text-emerald-200/70">حساب جديد</button>
+            </div>
+
+            <!-- Auth Method Toggle (Email vs Phone) -->
+            <div class="grid grid-cols-2 gap-2 mb-4">
+                <button id="methodEmailBtn" type="button" onclick="setAuthMethod('email')" class="py-2 rounded-xl text-xs font-bold border border-emerald-500 bg-emerald-500/10 text-emerald-400 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>البريد الإلكتروني</span>
+                </button>
+                <button id="methodPhoneBtn" type="button" onclick="setAuthMethod('phone')" class="py-2 rounded-xl text-xs font-bold border border-warm-border dark:border-obs-border text-warm-muted dark:text-emerald-200/70 hover:border-amber-500/50 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <span>رقم الهاتف</span>
+                </button>
+            </div>
+
+            <!-- Form -->
+            <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+                <!-- Shared Signup Fields -->
+                <div id="signupFields" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1 text-warm-muted dark:text-emerald-200/80">الاسم الكامل</label>
+                        <input id="authName" type="text" placeholder="مثال: أحمد محمود"
+                            class="w-full bg-warm-surface dark:bg-obs-surface border border-warm-border dark:border-obs-border rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1 text-warm-muted dark:text-emerald-200/80">اسم المستخدم</label>
+                        <input id="authUsername" type="text" placeholder="ahmed_m" dir="ltr"
+                            class="w-full bg-warm-surface dark:bg-obs-surface border border-warm-border dark:border-obs-border rounded-xl px-4 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <!-- EMAIL METHOD FIELDS -->
+                <div id="emailMethodFields" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1 text-warm-muted dark:text-emerald-200/80">البريد الإلكتروني</label>
+                        <input id="authEmail" type="email" placeholder="name@example.com" dir="ltr"
+                            class="w-full bg-warm-surface dark:bg-obs-surface border border-warm-border dark:border-obs-border rounded-xl px-4 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1 text-warm-muted dark:text-emerald-200/80">كلمة المرور</label>
+                        <input id="authPassword" type="password" minlength="6" placeholder="••••••••" dir="ltr"
+                            class="w-full bg-warm-surface dark:bg-obs-surface border border-warm-border dark:border-obs-border rounded-xl px-4 py-2.5 text-sm text-left focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                </div>
+
+                <!-- PHONE METHOD FIELDS -->
+                <div id="phoneMethodFields" class="hidden space-y-3">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-xs font-bold text-warm-muted dark:text-emerald-200/80">الدولة والرمز الدولي</label>
+                            <span id="geoStatus" class="text-[10px] font-bold text-amber-400"></span>
+                        </div>
+                        <select id="countryCodeSelect"
+                            class="w-full bg-warm-surface dark:bg-obs-surface border border-warm-border dark:border-obs-border rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1 text-warm-muted dark:text-emerald-200/80">رقم الهاتف</label>
+                        <input id="authPhone" type="tel" inputmode="numeric" placeholder="1012345678" dir="ltr"
+                            class="w-full bg-warm-surface dark:bg-obs-surface border border-warm-border dark:border-obs-border rounded-xl px-4 py-2.5 text-sm text-left tracking-wider focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+
+                    <!-- OTP Step -->
+                    <div id="otpStepBox" class="hidden space-y-2 p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/25">
+                        <label class="block text-xs font-bold text-emerald-400">أدخل كود التحقق (OTP) المرسل لهاتفك</label>
+                        <input id="authOtp" type="text" inputmode="numeric" maxlength="6" placeholder="123456" dir="ltr"
+                            class="w-full bg-warm-surface dark:bg-obs-surface border border-emerald-500/40 rounded-xl px-4 py-2.5 text-center font-inter font-extrabold text-lg tracking-[0.4em] focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <button type="button" onclick="resetOtpStep()" class="text-amber-400 hover:underline font-bold">تغيير الرقم</button>
+                            <span id="otpHint" class="text-warm-muted dark:text-emerald-200/70"></span>
+                        </div>
+                    </div>
+
+                    <!-- Invisible / Container reCAPTCHA for Firebase Phone Auth -->
+                    <div id="recaptcha-container" class="flex justify-center"></div>
+                </div>
+
+                <div id="authError" class="hidden text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl p-3"></div>
+
+                <button id="authSubmitBtn" type="submit" class="w-full warm-gradient hover:opacity-95 text-white font-bold py-3 rounded-xl shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+                    <span>دخول إلى Viewpoint</span>
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+            </form>
+
+            <div class="relative my-4 flex items-center justify-center">
+                <div class="absolute inset-0 flex items-center"><div class="w-full border-t border-warm-border dark:border-obs-border"></div></div>
+                <span class="relative bg-white dark:bg-obs-card px-3 text-xs text-warm-muted dark:text-emerald-200/60">أو</span>
+            </div>
+
+            <button type="button" onclick="handleGuestEnter()" class="w-full py-2.5 rounded-xl border border-warm-border dark:border-obs-border hover:bg-warm-surface dark:hover:bg-obs-hover text-sm font-bold transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-user-astronaut text-emerald-500"></i>
+                <span>الدخول السريع كزائر</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP SHELL ==================== -->
+    <div id="appShell" class="hidden relative z-10 min-h-screen flex flex-col">
+
+        <!-- Floating Top Bar -->
+        <header class="sticky top-0 z-30 px-3 sm:px-6 pt-3">
+            <div class="max-w-7xl mx-auto h-16 rounded-2xl glass-light dark:glass-dark border border-warm-border dark:border-obs-border shadow-lg px-4 flex items-center justify-between gap-3">
+                <!-- Logo -->
+                <button onclick="switchTab('home')" class="flex items-center gap-2.5 group">
+                    <div class="w-10 h-10 rounded-xl warm-gradient flex items-center justify-center shadow-md shadow-amber-500/20 group-hover:scale-105 transition">
+                        <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+                            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                            <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                        </svg>
+                    </div>
+                    <span class="font-inter font-extrabold text-xl tracking-tight bg-gradient-to-r from-emerald-500 to-amber-500 bg-clip-text text-transparent hidden sm:block">Viewpoint</span>
+                </button>
+
+                <!-- Search Bar -->
+                <div class="relative flex-1 max-w-md">
+                    <i class="fa-solid fa-magnifying-glass absolute right-3.5 top-1/2 -translate-y-1/2 text-warm-muted dark:text-emerald-300/60 text-sm"></i>
+                    <input id="globalSearch" type="text" oninput="renderFeed()" placeholder="ابحث في المنشورات والأعضاء..."
+                        class="w-full bg-warm-surface/80 dark:bg-obs-surface/80 border border-warm-border dark:border-obs-border rounded-xl py-2 pr-10 pl-4 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50">
+                </div>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-2">
+                    <button onclick="toggleTheme()" class="w-10 h-10 rounded-xl bg-warm-surface dark:bg-obs-surface hover:bg-emerald-500/15 border border-warm-border dark:border-obs-border flex items-center justify-center transition" title="تبديل المظهر">
+                        <i id="themeIcon" class="fa-solid fa-sun text-amber-400"></i>
+                    </button>
+                    <button onclick="switchTab('notifications')" class="relative w-10 h-10 rounded-xl bg-warm-surface dark:bg-obs-surface hover:bg-emerald-500/15 border border-warm-border dark:border-obs-border flex items-center justify-center transition" title="الإشعارات">
+                        <i class="fa-regular fa-bell text-lg"></i>
+                        <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full warm-gradient text-white text-[10px] font-bold flex items-center justify-center shadow">0</span>
+                    </button>
+                    <button onclick="switchTab('profile')" class="flex items-center gap-2 p-1 pl-2 rounded-xl hover:bg-warm-surface dark:hover:bg-obs-surface transition">
+                        <div id="topAvatar" class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white shadow"></div>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Bento 3-Column Layout -->
+        <div class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 py-5 pb-24 lg:pb-8 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- Right Rail (Desktop Navigation & Quick Profile) -->
+            <aside class="hidden lg:flex flex-col gap-4 lg:col-span-3 sticky top-24">
+                <div class="rounded-2xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border p-4 shadow-sm">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div id="sideAvatar" class="w-12 h-12 rounded-2xl flex items-center justify-center font-bold text-lg text-white shadow-md"></div>
+                        <div class="min-w-0">
+                            <p id="sideName" class="font-bold text-sm truncate"></p>
+                            <p id="sideUsername" class="text-xs text-warm-muted dark:text-emerald-300/60 truncate" dir="ltr"></p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-center bg-warm-surface dark:bg-obs-surface rounded-xl p-2">
+                        <div>
+                            <p id="sidePostsCount" class="font-extrabold text-emerald-500">0</p>
+                            <p class="text-[11px] text-warm-muted dark:text-emerald-200/60">منشور</p>
+                        </div>
+                        <div>
+                            <p id="sideFriendsCount" class="font-extrabold text-amber-500">0</p>
+                            <p class="text-[11px] text-warm-muted dark:text-emerald-200/60">صديق</p>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="rounded-2xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border p-2.5 space-y-1 shadow-sm">
+                    <button onclick="switchTab('home')" data-nav="home" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm transition">
+                        <i class="fa-solid fa-compass w-5 text-center"></i><span>الرئيسية</span>
+                    </button>
+                    <button onclick="switchTab('videos')" data-nav="videos" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm transition">
+                        <i class="fa-solid fa-play w-5 text-center"></i><span>الفيديو</span>
+                    </button>
+                    <button onclick="switchTab('friends')" data-nav="friends" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-sm transition">
+                        <span class="flex items-center gap-3"><i class="fa-solid fa-user-group w-5 text-center"></i><span>المجتمع والأصدقاء</span></span>
+                        <span id="friendsBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full warm-gradient text-white">0</span>
+                    </button>
+                    <button onclick="switchTab('messages')" data-nav="messages" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm transition">
+                        <i class="fa-solid fa-message w-5 text-center"></i><span>الرسائل المباشرة</span>
+                    </button>
+                    <button onclick="switchTab('notifications')" data-nav="notifications" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm transition">
+                        <i class="fa-solid fa-bell w-5 text-center"></i><span>الإشعارات</span>
+                    </button>
+                    <button onclick="switchTab('profile')" data-nav="profile" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm transition">
+                        <i class="fa-solid fa-id-badge w-5 text-center"></i><span>ملفي الشخصي</span>
+                    </button>
+                </nav>
+
+                <button onclick="openComposer()" class="w-full py-3 rounded-2xl warm-gradient text-white font-bold text-sm shadow-lg shadow-amber-500/20 hover:opacity-95 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-feather-pointed"></i>
+                    <span>نشر لحظة جديدة</span>
+                </button>
+            </aside>
+
+            <!-- Center Main View -->
+            <main class="lg:col-span-6 space-y-5 min-w-0">
+                <!-- HOME VIEW -->
+                <section id="view-home" class="app-view space-y-5">
+                    <div class="rounded-2xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border p-3.5 shadow-sm">
+                        <div class="flex items-center justify-between mb-2.5 px-1">
+                            <h2 class="text-xs font-extrabold uppercase tracking-wider text-warm-muted dark:text-emerald-300/70">القصص النشطة</h2>
+                            <button onclick="openStoryModal()" class="text-xs font-bold text-amber-500 hover:underline">+ إضافة قصة</button>
+                        </div>
+                        <div id="storiesRail" class="flex gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+                    </div>
+
+                    <div onclick="openComposer()" class="rounded-2xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border p-4 shadow-sm cursor-pointer hover:border-emerald-500/50 transition flex items-center gap-3">
+                        <div id="composerMiniAvatar" class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white shrink-0"></div>
+                        <div class="flex-1 text-sm text-warm-muted dark:text-emerald-200/60 bg-warm-surface dark:bg-obs-surface rounded-xl px-4 py-2.5">
+                            شارك فكرة، صورة، أو مقطع فيديو...
+                        </div>
+                        <div class="w-10 h-10 rounded-xl warm-gradient text-white flex items-center justify-center shadow">
+                            <i class="fa-solid fa-plus"></i>
+                        </div>
+                    </div>
+
+                    <div id="feedContainer" class="space-y-4"></div>
+                </section>
+
+                <!-- VIDEOS VIEW -->
+                <section id="view-videos" class="app-view hidden space-y-4">
+                    <div class="rounded-2xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border p-4 flex items-center justify-between">
+                        <div>
+                            <h2 class="text-lg font-extrabold">منصة الفيديو</h2>
+                            <p class="text-xs text-warm-muted dark:text-emerald-200/60">جميع المنشورات المرئية من المجتمع</p>
+                        </div>
+                        <button onclick="openComposer('video')" class="px-3.5 py-2 rounded-xl emerald-gradient text-white text-xs font-bold">+ رفع فيديو</button>
+                    </div>
+                    <div id="videosContainer" class="space-y-4"></div>
+                </section>
+
+                <!-- FRIENDS & DISCOVERY VIEW -->
+                <section id="view-friends" class="app-view hidden space-y-5">
+                    <div class="rounded-2xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border p-4">
+                        <h2 class="text-base font-extrabold mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-envelope-open-text text-amber-500"></i> طلبات الصداقة الواردة
+                        </h2>
+                        <div id="requestsList" class="space-y-2.5"></div>
+                    </div>
+                    <div class="rounded-2xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border p-4">
+                        <h2 class="text-base font-extrabold mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-users text-emerald-500"></i> أصدقاؤك
+                        </h2>
+                        <div id="friendsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+                    <div class="rounded-2xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border p-4">
+                        <h2 class="text-base font-extrabold mb-3 flex items-center gap-2">
+                            <i class="fa-solid fa-compass text-teal-400"></i> اكتشف أعضاء Viewpoint
+                        </h2>
+                        <div id="discoverUsersList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+                </section>
+
+                <!-- MESSAGES VIEW -->
+                <section id="view-messages" class="app-view hidden">
+                    <div class="rounded-2xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border overflow-hidden shadow-sm flex flex-col sm:flex-row h-[72vh]">
+                        <div class="w-full sm:w-60 border-b sm:border-b-0 sm:border-l border-warm-border dark:border-obs-border flex flex-col max-h-44 sm:max-h-full">
+                            <div class="p-3 border-b border-warm-border dark:border-obs-border font-extrabold text-sm">المحادثات</div>
+                            <div id="chatUsersList" class="flex-1 overflow-y-auto divide-y divide-warm-border/50 dark:divide-obs-border/50"></div>
+                        </div>
+                        <div class="flex-1 flex flex-col min-h-0">
+                            <div id="activeChatHeader" class="p-3 border-b border-warm-border dark:border-obs-border flex items-center gap-2.5 text-sm font-bold">
+                                اختر شخصاً لبدء المحادثة
+                            </div>
+                            <div id="chatMessagesBox" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+                            <form onsubmit="sendChatMessage(event)" class="p-3 border-t border-warm-border dark:border-obs-border flex gap-2">
+                                <input id="chatMsgInput" type="text" placeholder="اكتب رسالتك..." disabled
+                                    class="flex-1 bg-warm-surface dark:bg-obs-surface rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <button id="chatSendBtn" type="submit" disabled class="w-10 h-10 rounded-xl emerald-gradient text-white flex items-center justify-center disabled:opacity-40">
+                                    <i class="fa-solid fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- NOTIFICATIONS VIEW -->
+                <section id="view-notifications" class="app-view hidden">
+                    <div class="rounded-2xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border overflow-hidden">
+                        <div class="p-4 border-b border-warm-border dark:border-obs-border flex items-center justify-between">
+                            <h2 class="text-lg font-extrabold">الإشعارات</h2>
+                            <button onclick="markAllNotifsRead()" class="text-xs font-bold text-emerald-500 hover:underline">تحديد الكل كمقروء</button>
+                        </div>
+                        <div id="notificationsList" class="divide-y divide-warm-border dark:divide-obs-border"></div>
+                    </div>
+                </section>
+
+                <!-- PROFILE VIEW -->
+                <section id="view-profile" class="app-view hidden space-y-4">
+                    <div class="rounded-2xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border overflow-hidden shadow-sm">
+                        <div class="h-32 warm-gradient opacity-90 relative">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
+                        </div>
+                        <div class="px-5 pb-5">
+                            <div class="flex flex-wrap items-end justify-between gap-3 -mt-10 mb-3 relative z-10">
+                                <div id="profileBigAvatar" class="w-20 h-20 rounded-2xl border-4 border-warm-card dark:border-obs-card flex items-center justify-center text-3xl font-extrabold text-white shadow-xl"></div>
+                                <div class="flex gap-2">
+                                    <button onclick="openEditProfileModal()" class="px-3.5 py-2 rounded-xl bg-warm-surface dark:bg-obs-surface hover:bg-emerald-500/15 text-xs font-bold border border-warm-border dark:border-obs-border">
+                                        <i class="fa-solid fa-pen ml-1"></i>تعديل الملف
+                                    </button>
+                                    <button onclick="signOutUser()" class="px-3.5 py-2 rounded-xl bg-rose-500/10 text-rose-400 hover:bg-rose-500/20 text-xs font-bold">
+                                        <i class="fa-solid fa-right-from-bracket ml-1"></i>خروج
+                                    </button>
+                                </div>
+                            </div>
+                            <h1 id="profileName" class="text-xl font-extrabold"></h1>
+                            <p id="profileUsername" class="text-xs text-warm-muted dark:text-emerald-300/60 mb-1" dir="ltr"></p>
+                            <p id="profilePhone" class="text-xs text-amber-500 font-semibold mb-2 hidden" dir="ltr"></p>
+                            <p id="profileBio" class="text-sm text-warm-text/90 dark:text-emerald-100/80 leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <h3 class="font-extrabold text-sm px-1">منشوراتي</h3>
+                    <div id="myPostsContainer" class="space-y-4"></div>
+                </section>
+            </main>
+
+            <!-- Left Rail (Desktop Live Community & Highlights) -->
+            <aside class="hidden lg:flex flex-col gap-4 lg:col-span-3 sticky top-24">
+                <div class="rounded-2xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border p-4 shadow-sm">
+                    <h3 class="text-sm font-extrabold mb-3 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        أعضاء المجتمع
+                    </h3>
+                    <div id="sideCommunityList" class="space-y-2.5"></div>
+                </div>
+                <div id="syncInfoCard" class="rounded-2xl bg-gradient-to-br from-emerald-900/40 to-amber-900/30 border border-emerald-500/20 p-4 text-xs leading-relaxed text-emerald-100/80">
+                    <p class="font-bold text-amber-400 mb-1"><i class="fa-solid fa-shield-halved ml-1"></i>حالة الحفظ والاتصال</p>
+                    <span id="syncInfoText">جاهز للعمل عبر Firebase أو الحفظ المحلي التلقائي.</span>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Mobile Floating Bottom Navigation -->
+        <nav class="lg:hidden fixed bottom-3 left-3 right-3 z-30">
+            <div class="h-16 rounded-2xl glass-light dark:glass-dark border border-warm-border dark:border-obs-border shadow-2xl flex items-center justify-around px-2">
+                <button onclick="switchTab('home')" data-mnav="home" class="mnav-btn flex flex-col items-center justify-center w-12 h-12 rounded-xl transition">
+                    <i class="fa-solid fa-compass text-lg"></i><span class="text-[10px] font-bold mt-0.5">الرئيسية</span>
+                </button>
+                <button onclick="switchTab('videos')" data-mnav="videos" class="mnav-btn flex flex-col items-center justify-center w-12 h-12 rounded-xl transition">
+                    <i class="fa-solid fa-play text-lg"></i><span class="text-[10px] font-bold mt-0.5">فيديو</span>
+                </button>
+                <button onclick="openComposer()" class="w-12 h-12 rounded-2xl warm-gradient text-white shadow-lg shadow-amber-500/30 flex items-center justify-center -mt-4 border-2 border-warm-bg dark:border-obs-bg">
+                    <i class="fa-solid fa-plus text-xl"></i>
+                </button>
+                <button onclick="switchTab('friends')" data-mnav="friends" class="mnav-btn relative flex flex-col items-center justify-center w-12 h-12 rounded-xl transition">
+                    <i class="fa-solid fa-user-group text-lg"></i><span class="text-[10px] font-bold mt-0.5">الأصدقاء</span>
+                </button>
+                <button onclick="switchTab('messages')" data-mnav="messages" class="mnav-btn flex flex-col items-center justify-center w-12 h-12 rounded-xl transition">
+                    <i class="fa-solid fa-message text-lg"></i><span class="text-[10px] font-bold mt-0.5">الرسائل</span>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+    <div id="composerModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-lg rounded-3xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border shadow-2xl p-5 space-y-4 animate-fade-up">
+            <div class="flex items-center justify-between border-b border-warm-border dark:border-obs-border pb-3">
+                <h3 class="font-extrabold text-lg">نشر لحظة جديدة</h3>
+                <button onclick="closeComposer()" class="w-8 h-8 rounded-xl bg-warm-surface dark:bg-obs-surface flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <textarea id="postText" rows="4" placeholder="بم تفكر أو ما الذي تود مشاركته؟"
+                class="w-full bg-warm-surface dark:bg-obs-surface rounded-2xl p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 resize-none"></textarea>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="selectMood('إلهام ✨')" class="mood-btn text-xs px-3 py-1.5 rounded-xl bg-warm-surface dark:bg-obs-surface border border-warm-border dark:border-obs-border hover:border-amber-400">إلهام ✨</button>
+                <button type="button" onclick="selectMood('تقنية 💻')" class="mood-btn text-xs px-3 py-1.5 rounded-xl bg-warm-surface dark:bg-obs-surface border border-warm-border dark:border-obs-border hover:border-amber-400">تقنية 💻</button>
+                <button type="button" onclick="selectMood('يوميات ☕')" class="mood-btn text-xs px-3 py-1.5 rounded-xl bg-warm-surface dark:bg-obs-surface border border-warm-border dark:border-obs-border hover:border-amber-400">يوميات ☕</button>
+                <button type="button" onclick="selectMood('إنجاز 🚀')" class="mood-btn text-xs px-3 py-1.5 rounded-xl bg-warm-surface dark:bg-obs-surface border border-warm-border dark:border-obs-border hover:border-amber-400">إنجاز 🚀</button>
+            </div>
+            <div class="flex items-center gap-2">
+                <input id="postMediaUrl" type="url" dir="ltr" placeholder="رابط صورة أو فيديو (اختياري)"
+                    class="flex-1 bg-warm-surface dark:bg-obs-surface rounded-xl px-3.5 py-2 text-xs text-left focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <label class="cursor-pointer px-3.5 py-2 rounded-xl emerald-gradient text-white text-xs font-bold whitespace-nowrap">
+                    <i class="fa-solid fa-upload ml-1"></i>رفع ملف
+                    <input id="postFileInput" type="file" accept="image/*,video/*" class="hidden" onchange="handlePostFile(event)">
+                </label>
+            </div>
+            <div id="postMediaPreview" class="hidden rounded-2xl overflow-hidden max-h-56 bg-black/20"></div>
+            <button onclick="publishPost()" id="publishPostBtn" class="w-full py-3 rounded-2xl warm-gradient text-white font-bold shadow-lg shadow-amber-500/20">نشر الآن</button>
+        </div>
+    </div>
+
+    <div id="storyModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-sm rounded-3xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border shadow-2xl p-5 space-y-4 animate-fade-up">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold">إضافة قصة قصيرة</h3>
+                <button onclick="closeStoryModal()" class="w-8 h-8 rounded-xl bg-warm-surface dark:bg-obs-surface flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <textarea id="storyText" rows="3" maxlength="140" placeholder="اكتب جملة قصيرة تظهر في قصتك..."
+                class="w-full bg-warm-surface dark:bg-obs-surface rounded-2xl p-3 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+            <div class="flex gap-2 justify-center">
+                <button onclick="pickStoryColor('from-emerald-600 to-teal-700')" class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-600 to-teal-700 ring-2 ring-white/40"></button>
+                <button onclick="pickStoryColor('from-amber-500 to-orange-600')" class="w-8 h-8 rounded-full bg-gradient-to-br from-amber-500 to-orange-600 ring-2 ring-white/40"></button>
+                <button onclick="pickStoryColor('from-slate-800 to-emerald-900')" class="w-8 h-8 rounded-full bg-gradient-to-br from-slate-800 to-emerald-900 ring-2 ring-white/40"></button>
+            </div>
+            <button onclick="publishStory()" class="w-full py-2.5 rounded-xl warm-gradient text-white font-bold">مشاركة القصة</button>
+        </div>
+    </div>
+
+    <div id="editProfileModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="w-full max-w-md rounded-3xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border shadow-2xl p-5 space-y-4 animate-fade-up">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold">تعديل الملف الشخصي</h3>
+                <button onclick="closeEditProfileModal()" class="w-8 h-8 rounded-xl bg-warm-surface dark:bg-obs-surface flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <input id="editNameInput" type="text" placeholder="الاسم الكامل" class="w-full bg-warm-surface dark:bg-obs-surface rounded-xl p-3 text-sm focus:outline-none">
+            <textarea id="editBioInput" rows="3" placeholder="نبذة عنك..." class="w-full bg-warm-surface dark:bg-obs-surface rounded-xl p-3 text-sm focus:outline-none"></textarea>
+            <button onclick="saveProfileEdits()" class="w-full py-2.5 rounded-xl emerald-gradient text-white font-bold">حفظ التعديلات</button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-24 lg:bottom-6 left-1/2 -translate-x-1/2 z-[100] px-5 py-2.5 rounded-2xl glass-dark border border-emerald-500/30 text-white text-sm font-bold shadow-2xl"></div>
+
+    <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithCustomToken,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword,
+            RecaptchaVerifier,
+            signInWithPhoneNumber,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            getDoc,
+            setDoc,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            collection,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==================== COMPREHENSIVE WORLD COUNTRIES LIST ====================
+        const COUNTRIES = [
+            // مصر والدول العربية في المقدمة
+            { iso: 'EG', name: 'مصر', dial: '+20', flag: '🇪🇬' },
+            { iso: 'SA', name: 'السعودية', dial: '+966', flag: '🇸🇦' },
+            { iso: 'AE', name: 'الإمارات', dial: '+971', flag: '🇦🇪' },
+            { iso: 'KW', name: 'الكويت', dial: '+965', flag: '🇰🇼' },
+            { iso: 'QA', name: 'قطر', dial: '+974', flag: '🇶🇦' },
+            { iso: 'BH', name: 'البحرين', dial: '+973', flag: '🇧🇭' },
+            { iso: 'OM', name: 'عُمان', dial: '+968', flag: '🇴🇲' },
+            { iso: 'JO', name: 'الأردن', dial: '+962', flag: '🇯🇴' },
+            { iso: 'PS', name: 'فلسطين', dial: '+970', flag: '🇵🇸' },
+            { iso: 'LB', name: 'لبنان', dial: '+961', flag: '🇱🇧' },
+            { iso: 'SY', name: 'سوريا', dial: '+963', flag: '🇸🇾' },
+            { iso: 'IQ', name: 'العراق', dial: '+964', flag: '🇮🇶' },
+            { iso: 'YE', name: 'اليمن', dial: '+967', flag: '🇾🇪' },
+            { iso: 'SD', name: 'السودان', dial: '+249', flag: '🇸🇩' },
+            { iso: 'LY', name: 'ليبيا', dial: '+218', flag: '🇱🇾' },
+            { iso: 'TN', name: 'تونس', dial: '+216', flag: '🇹🇳' },
+            { iso: 'DZ', name: 'الجزائر', dial: '+213', flag: '🇩🇿' },
+            { iso: 'MA', name: 'المغرب', dial: '+212', flag: '🇲🇦' },
+            { iso: 'MR', name: 'موريتانيا', dial: '+222', flag: 'MR' === 'MR' ? '🇲🇷' : '' },
+            { iso: 'SO', name: 'الصومال', dial: '+252', flag: 'SO' === 'SO' ? '🇸🇴' : '' },
+            { iso: 'DJ', name: 'جيبوتي', dial: '+253', flag: '🇩🇯' },
+            { iso: 'KM', name: 'جزر القمر', dial: '+269', flag: '🇰🇲' },
+            // باقي دول العالم
+            { iso: 'US', name: 'الولايات المتحدة', dial: '+1', flag: '🇺🇸' },
+            { iso: 'GB', name: 'المملكة المتحدة', dial: '+44', flag: '🇬🇧' },
+            { iso: 'CA', name: 'كندا', dial: '+1', flag: '🇨🇦' },
+            { iso: 'DE', name: 'ألمانيا', dial: '+49', flag: '🇩🇪' },
+            { iso: 'FR', name: 'فرنسا', dial: '+33', flag: '🇫🇷' },
+            { iso: 'IT', name: 'إيطاليا', dial: '+39', flag: '🇮🇹' },
+            { iso: 'ES', name: 'إسبانيا', dial: '+34', flag: '🇪🇸' },
+            { iso: 'NL', name: 'هولندا', dial: '+31', flag: '🇳🇱' },
+            { iso: 'BE', name: 'بلجيكا', dial: '+32', flag: '🇧🇪' },
+            { iso: 'CH', name: 'سويسرا', dial: '+41', flag: '🇨🇭' },
+            { iso: 'AT', name: 'النمسا', dial: '+43', flag: '🇦🇹' },
+            { iso: 'SE', name: 'السويد', dial: '+46', flag: '🇸🇪' },
+            { iso: 'NO', name: 'النرويج', dial: '+47', flag: '🇳🇴' },
+            { iso: 'DK', name: 'الدنمارك', dial: '+45', flag: '🇩🇰' },
+            { iso: 'FI', name: 'فنلندا', dial: '+358', flag: '🇫🇮' },
+            { iso: 'PT', name: 'البرتغال', dial: '+351', flag: '🇵🇹' },
+            { iso: 'GR', name: 'اليونان', dial: '+30', flag: '🇬🇷' },
+            { iso: 'IE', name: 'أيرلندا', dial: '+353', flag: '🇮🇪' },
+            { iso: 'PL', name: 'بولندا', dial: '+48', flag: '🇵🇱' },
+            { iso: 'CZ', name: 'التشيك', dial: '+420', flag: '🇨🇿' },
+            { iso: 'RO', name: 'رومانيا', dial: '+40', flag: '🇷🇴' },
+            { iso: 'HU', name: 'المجر', dial: '+36', flag: '🇭🇺' },
+            { iso: 'UA', name: 'أوكرانيا', dial: '+380', flag: '🇺🇦' },
+            { iso: 'RU', name: 'روسيا', dial: '+7', flag: '🇷🇺' },
+            { iso: 'TR', name: 'تركيا', dial: '+90', flag: '🇹🇷' },
+            { iso: 'IR', name: 'إيران', dial: '+98', flag: '🇮🇷' },
+            { iso: 'PK', name: 'باكستان', dial: '+92', flag: '🇵🇰' },
+            { iso: 'IN', name: 'الهند', dial: '+91', flag: '🇮🇳' },
+            { iso: 'BD', name: 'بنغلاديش', dial: '+880', flag: '🇧🇩' },
+            { iso: 'LK', name: 'سريلانكا', dial: '+94', flag: '🇱🇰' },
+            { iso: 'CN', name: 'الصين', dial: '+86', flag: '🇨🇳' },
+            { iso: 'JP', name: 'اليابان', dial: '+81', flag: '🇯🇵' },
+            { iso: 'KR', name: 'كوريا الجنوبية', dial: '+82', flag: '🇰🇷' },
+            { iso: 'ID', name: 'إندونيسيا', dial: '+62', flag: '🇮🇩' },
+            { iso: 'MY', name: 'ماليزيا', dial: '+60', flag: '🇲🇾' },
+            { iso: 'SG', name: 'سنغافورة', dial: '+65', flag: '🇸🇬' },
+            { iso: 'TH', name: 'تايلاند', dial: '+66', flag: '🇹🇭' },
+            { iso: 'VN', name: 'فيتنام', dial: '+84', flag: '🇻🇳' },
+            { iso: 'PH', name: 'الفلبين', dial: '+63', flag: '🇵🇭' },
+            { iso: 'AU', name: 'أستراليا', dial: '+61', flag: '🇦🇺' },
+            { iso: 'NZ', name: 'نيوزيلندا', dial: '+64', flag: '🇳🇿' },
+            { iso: 'BR', name: 'البرازيل', dial: '+55', flag: '🇧🇷' },
+            { iso: 'AR', name: 'الأرجنتين', dial: '+54', flag: '🇦🇷' },
+            { iso: 'MX', name: 'المكسيك', dial: '+52', flag: '🇲🇽' },
+            { iso: 'CO', name: 'كولومبيا', dial: '+57', flag: '🇨🇴' },
+            { iso: 'CL', name: 'تشيلي', dial: '+56', flag: '🇨🇱' },
+            { iso: 'PE', name: 'بيرو', dial: '+51', flag: '🇵🇪' },
+            { iso: 'ZA', name: 'جنوب أفريقيا', dial: '+27', flag: '🇿🇦' },
+            { iso: 'NG', name: 'نيجيريا', dial: '+234', flag: '🇳🇬' },
+            { iso: 'KE', name: 'كينيا', dial: '+254', flag: '🇰🇪' },
+            { iso: 'ET', name: 'إثيوبيا', dial: '+251', flag: '🇪🇹' },
+            { iso: 'GH', name: 'غانا', dial: '+233', flag: '🇬🇭' },
+            { iso: 'SN', name: 'السنغال', dial: '+221', flag: '🇸🇳' },
+            { iso: 'TZ', name: 'تنزانيا', dial: '+255', flag: '🇹🇿' },
+            { iso: 'UG', name: 'أوغندا', dial: '+256', flag: '🇺🇬' },
+            { iso: 'AZ', name: 'أذربيجان', dial: '+994', flag: '🇦🇿' },
+            { iso: 'KZ', name: 'كازاخستان', dial: '+7', flag: '🇰🇿' },
+            { iso: 'UZ', name: 'أوزبكستان', dial: '+998', flag: '🇺🇿' },
+            { iso: 'AF', name: 'أفغانستان', dial: '+93', flag: '🇦🇫' },
+            { iso: 'CY', name: 'قبرص', dial: '+357', flag: '🇨🇾' },
+            { iso: 'MT', name: 'مالطا', dial: '+356', flag: '🇲🇹' },
+            { iso: 'BG', name: 'بلغاريا', dial: '+359', flag: '🇧🇬' },
+            { iso: 'HR', name: 'كرواتيا', dial: '+385', flag: '🇭🇷' },
+            { iso: 'RS', name: 'صربيا', dial: '+381', flag: '🇷🇸' },
+            { iso: 'BA', name: 'البوسنة والهرسك', dial: '+387', flag: '🇧🇦' },
+            { iso: 'AL', name: 'ألبانيا', dial: '+355', flag: '🇦🇱' },
+            { iso: 'SK', name: 'سلوفاكيا', dial: '+421', flag: '🇸🇰' },
+            { iso: 'SI', name: 'سلوفينيا', dial: '+386', flag: '🇸🇮' },
+            { iso: 'LT', name: 'ليتوانيا', dial: '+370', flag: '🇱🇹' },
+            { iso: 'LV', name: 'لاتفيا', dial: '+371', flag: '🇱🇻' },
+            { iso: 'EE', name: 'إستونيا', dial: '+372', flag: '🇪🇪' },
+            { iso: 'IS', name: 'آيسلندا', dial: '+354', flag: '🇮🇸' },
+            { iso: 'LU', name: 'لوكسمبورغ', dial: '+352', flag: '🇱🇺' },
+            { iso: 'VE', name: 'فنزويلا', dial: '+58', flag: '🇻🇪' },
+            { iso: 'EC', name: 'الإكوادور', dial: '+593', flag: '🇪🇨' },
+            { iso: 'UY', name: 'أوروغواي', dial: '+598', flag: '🇺🇾' },
+            { iso: 'PY', name: 'باراغواي', dial: '+595', flag: '🇵🇾' },
+            { iso: 'BO', name: 'بوليفيا', dial: '+591', flag: '🇧🇴' },
+            { iso: 'CR', name: 'كوستاريكا', dial: '+506', flag: '🇨🇷' },
+            { iso: 'PA', name: 'بنما', dial: '+507', flag: '🇵🇦' },
+            { iso: 'CU', name: 'كوبا', dial: '+53', flag: '🇨🇺' },
+            { iso: 'DO', name: 'جمهورية الدومينيكان', dial: '+1', flag: '🇩🇴' },
+            { iso: 'JM', name: 'جامايكا', dial: '+1', flag: '🇯🇲' },
+            { iso: 'HK', name: 'هونغ كونغ', dial: '+852', flag: '🇭🇰' },
+            { iso: 'TW', name: 'تايوان', dial: '+886', flag: '🇹🇼' },
+            { iso: 'NP', name: 'نيبال', dial: '+977', flag: '🇳🇵' },
+            { iso: 'MM', name: 'ميانمار', dial: '+95', flag: '🇲🇲' },
+            { iso: 'KH', name: 'كمبوديا', dial: '+855', flag: '🇰🇭' },
+            { iso: 'MN', name: 'منغوليا', dial: '+976', flag: '🇲🇳' },
+            { iso: 'GE', name: 'جورجيا', dial: '+995', flag: '🇬🇪' },
+            { iso: 'AM', name: 'أرمينيا', dial: '+374', flag: '🇦🇲' },
+            { iso: 'BY', name: 'بيلاروسيا', dial: '+375', flag: '🇧🇾' },
+            { iso: 'MD', name: 'مولدوفا', dial: '+373', flag: '🇲🇩' },
+            { iso: 'CM', name: 'الكاميرون', dial: '+237', flag: '🇨🇲' },
+            { iso: 'CI', name: 'ساحل العاج', dial: '+225', flag: '🇨🇮' },
+            { iso: 'ML', name: 'مالي', dial: '+223', flag: '🇲🇱' },
+            { iso: 'BF', name: 'بوركينا فاسو', dial: '+226', flag: '🇧🇫' },
+            { iso: 'NE', name: 'النيجر', dial: '+227', flag: '🇳🇪' },
+            { iso: 'TD', name: 'تشاد', dial: '+235', flag: '🇹🇩' },
+            { iso: 'AO', name: 'أنغولا', dial: '+244', flag: '🇦🇴' },
+            { iso: 'ZM', name: 'زامبيا', dial: '+260', flag: '🇿🇲' },
+            { iso: 'ZW', name: 'زيمبابوي', dial: '+263', flag: '🇿🇼' },
+            { iso: 'MZ', name: 'موزمبيق', dial: '+258', flag: '🇲🇿' },
+            { iso: 'MG', name: 'مدغشقر', dial: '+261', flag: '🇲🇬' },
+            { iso: 'RW', name: 'رواندا', dial: '+250', flag: '🇷🇼' },
+            { iso: 'BN', name: 'بروناي', dial: '+673', flag: '🇧🇳' },
+            { iso: 'MV', name: 'المالديف', dial: '+960', flag: '🇲🇻' }
+        ];
+
+        function populateCountriesDropdown() {
+            const sel = document.getElementById('countryCodeSelect');
+            if (!sel) return;
+            sel.innerHTML = COUNTRIES.map(c =>
+                `<option value="${c.dial}" data-iso="${c.iso}">${c.flag} ${c.name} (${c.dial})</option>`
+            ).join('');
+            sel.value = '+20';
+        }
+
+        async function detectUserCountry() {
+            const sel = document.getElementById('countryCodeSelect');
+            const geoStatus = document.getElementById('geoStatus');
+            if (!sel) return;
+            const applyIso = (iso, label) => {
+                const found = COUNTRIES.find(c => c.iso === iso);
+                if (found) {
+                    const opt = [...sel.options].find(o => o.dataset.iso === iso);
+                    if (opt) sel.selectedIndex = opt.index;
+                    if (geoStatus) geoStatus.textContent = label || `تم التحديد: ${found.name}`;
+                    return true;
+                }
+                return false;
+            };
+
+            try {
+                const controller = new AbortController();
+                const timer = setTimeout(() => controller.abort(), 3500);
+                const res = await fetch('https://ipapi.co/json/', { signal: controller.signal });
+                clearTimeout(timer);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.country_code && applyIso(data.country_code)) return;
+                }
+            } catch (_) { /* fallback below */ }
+
+            // Fallback by timezone
+            try {
+                const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+                const tzMap = {
+                    'Africa/Cairo': 'EG', 'Asia/Riyadh': 'SA', 'Asia/Dubai': 'AE',
+                    'Asia/Kuwait': 'KW', 'Asia/Qatar': 'QA', 'Asia/Amman': 'JO',
+                    'Asia/Baghdad': 'IQ', 'Africa/Casablanca': 'MA', 'Africa/Algiers': 'DZ',
+                    'Africa/Tunis': 'TN', 'Africa/Tripoli': 'LY', 'Africa/Khartoum': 'SD'
+                };
+                if (tzMap[tz] && applyIso(tzMap[tz])) return;
+            } catch (_) { /* fallback to EG */ }
+
+            applyIso('EG', 'الافتراضي: مصر (+20)');
+        }
+
+        // ==================== FIREBASE & LOCALSTORAGE ENGINE ====================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'viewpoint-default-app';
+        // يمكنك وضع إعدادات Firebase الخاصة بك هنا للربط السحابي المباشر:
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : null;
+
+        let useFirebase = false;
+        let app, auth, db;
+        let recaptchaVerifier = null;
+        let confirmationResult = null;
+        let localOtpCode = null;
+        let pendingPhoneFull = '';
+
+        let currentUser = null;
+        let currentProfile = null;
+        let allUsers = [];
+        let allPosts = [];
+        let allStories = [];
+        let allFriendships = [];
+        let allNotifications = [];
+        let activeChatUserId = null;
+        let chatUnsub = null;
+        let authMode = 'login';
+        let authMethod = 'email';
+        let otpSent = false;
+        let selectedMood = '';
+        let selectedStoryColor = 'from-emerald-600 to-teal-700';
+        let pendingMedia = null;
+
+        const AVATAR_COLORS = [
+            'linear-gradient(135deg,#10B981,#0F766E)',
+            'linear-gradient(135deg,#F59E0B,#EA580C)',
+            'linear-gradient(135deg,#14B8A6,#0284C7)',
+            'linear-gradient(135deg,#059669,#65A30D)',
+            'linear-gradient(135deg,#D97706,#B45309)'
+        ];
+
+        const REACTIONS = {
+            like: { emoji: '👍', label: 'أعجبني' },
+            love: { emoji: '❤️', label: 'أحببته' },
+            inspire: { emoji: '💡', label: 'إلهام' },
+            clap: { emoji: '👏', label: 'تصفيق' }
+        };
+
+        const LS_KEY = 'viewpoint_local_db_v2';
+        function loadLocalDB() {
+            try {
+                const raw = localStorage.getItem(LS_KEY);
+                if (raw) return JSON.parse(raw);
+            } catch (_) {}
+            return {
+                users: [],
+                posts: [],
+                stories: [],
+                friendships: [],
+                messages: [],
+                notifications: [],
+                sessionUid: null
+            };
+        }
+        function saveLocalDB(state) {
+            try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (_) {}
+        }
+        let localDB = loadLocalDB();
+
+        const pubCol = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
+        const pubDoc = (name, id) => doc(db, 'artifacts', appId, 'public', 'data', name, id);
+
+        // Init countries & geolocation
+        populateCountriesDropdown();
+        detectUserCountry();
+
+        if (firebaseConfig) {
+            try {
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                useFirebase = true;
+                updateConnBadge(true);
+
+                (async () => {
+                    try {
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            await signInWithCustomToken(auth, __initial_auth_token);
+                        }
+                    } catch (err) { console.warn('Token sign-in skipped:', err.message); }
+                })();
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        currentUser = user;
+                        await ensureUserProfile(user);
+                        enterAppUI();
+                        attachFirebaseListeners();
+                    } else {
+                        currentUser = null;
+                        exitAppUI();
+                    }
+                });
+            } catch (err) {
+                console.warn('Firebase init failed, switching to LocalStorage:', err);
+                useFirebase = false;
+                initLocalMode();
+            }
+        } else {
+            initLocalMode();
+        }
+
+        function updateConnBadge(isCloud) {
+            const b = document.getElementById('connStatusBadge');
+            const info = document.getElementById('syncInfoText');
+            if (isCloud) {
+                if (b) b.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> متصل بسحابة Firebase مباشرة`;
+                if (info) info.textContent = 'جميع المنشورات، التعليقات، القصص والرسائل تتم مزامنتها فورياً عبر سحابة Firebase لجميع الأعضاء.';
+            } else {
+                if (b) {
+                    b.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20';
+                    b.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span> وضع الحفظ المحلي (جاهز للربط بـ Firebase)`;
+                }
+                if (info) info.textContent = 'تعمل حالياً بوضع الحفظ المحلي (LocalStorage) لتجربة كافة المميزات. عند إضافة مفاتيح Firebase ستعمل المزامنة السحابية فوراً.';
+            }
+        }
+
+        function initLocalMode() {
+            updateConnBadge(false);
+            if (localDB.sessionUid) {
+                const u = localDB.users.find(x => x.id === localDB.sessionUid);
+                if (u) {
+                    currentUser = { uid: u.id, email: u.email || null, phoneNumber: u.phone || null };
+                    currentProfile = u;
+                    syncLocalStateToUI();
+                    enterAppUI();
+                    return;
+                }
+            }
+            exitAppUI();
+        }
+
+        function syncLocalStateToUI() {
+            allUsers = [...localDB.users];
+            allPosts = [...localDB.posts].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            allStories = [...localDB.stories].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            allFriendships = [...localDB.friendships];
+            allNotifications = localDB.notifications
+                .filter(n => currentUser && n.toUserId === currentUser.uid)
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            updateProfileUI();
+            renderStories();
+            renderFeed();
+            renderVideos();
+            renderMyPosts();
+            renderCommunity();
+            renderFriendsView();
+            renderChatUsers();
+            renderNotifications();
+            updateStats();
+            if (activeChatUserId) renderLocalChatMessages(activeChatUserId);
+        }
+
+        function enterAppUI() {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('appShell').classList.remove('hidden');
+            updateProfileUI();
+            switchTab('home');
+        }
+        function exitAppUI() {
+            document.getElementById('authScreen').classList.remove('hidden');
+            document.getElementById('appShell').classList.add('hidden');
+        }
+
+        async function ensureUserProfile(user, extra = {}) {
+            const ref = pubDoc('users', user.uid);
+            const snap = await getDoc(ref);
+            if (snap.exists()) {
+                currentProfile = { id: user.uid, ...snap.data() };
+            } else {
+                const nameEl = document.getElementById('authName');
+                const unameEl = document.getElementById('authUsername');
+                const displayName = extra.name || (nameEl && nameEl.value.trim())
+                    || (user.email ? user.email.split('@')[0] : (user.phoneNumber || 'عضو فيوبوينت'));
+                const username = extra.username || (unameEl && unameEl.value.trim()) || ('user_' + user.uid.slice(0, 5));
+                const color = AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
+                const data = {
+                    name: displayName,
+                    username,
+                    phone: user.phoneNumber || extra.phone || '',
+                    bio: 'عضو جديد في مجتمع Viewpoint ✨',
+                    color,
+                    createdAt: Date.now()
+                };
+                await setDoc(ref, data);
+                currentProfile = { id: user.uid, ...data };
+            }
+            updateProfileUI();
+        }
+
+        function attachFirebaseListeners() {
+            if (!currentUser || !useFirebase) return;
+            onSnapshot(pubCol('users'), (snap) => {
+                allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderCommunity(); renderFriendsView(); renderChatUsers();
+            });
+            onSnapshot(pubCol('posts'), (snap) => {
+                allPosts = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderFeed(); renderVideos(); renderMyPosts(); updateStats();
+            });
+            onSnapshot(pubCol('stories'), (snap) => {
+                allStories = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderStories();
+            });
+            onSnapshot(pubCol('friendships'), (snap) => {
+                allFriendships = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderFriendsView(); updateStats();
+            });
+            onSnapshot(pubCol('notifications'), (snap) => {
+                allNotifications = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+                    .filter(n => n.toUserId === currentUser.uid)
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderNotifications();
+            });
+        }
+
+        // ==================== AUTH HANDLERS (EMAIL & PHONE OTP) ====================
+        function updateSubmitButtonLabel() {
+            const btn = document.getElementById('authSubmitBtn');
+            if (authMethod === 'phone') {
+                btn.innerHTML = otpSent
+                    ? '<span>تأكيد كود التحقق والدخول</span><i class="fa-solid fa-shield-check"></i>'
+                    : '<span>إرسال كود التحقق (SMS)</span><i class="fa-solid fa-paper-plane"></i>';
+            } else {
+                btn.innerHTML = authMode === 'signup'
+                    ? '<span>إنشاء حساب جديد</span><i class="fa-solid fa-user-plus"></i>'
+                    : '<span>دخول إلى Viewpoint</span><i class="fa-solid fa-arrow-left"></i>';
+            }
+        }
+
+        window.setAuthMode = (mode) => {
+            authMode = mode;
+            const isSignup = mode === 'signup';
+            document.getElementById('signupFields').classList.toggle('hidden', !isSignup);
+            document.getElementById('authTabLogin').className = !isSignup
+                ? 'flex-1 py-2 text-sm font-bold rounded-xl transition emerald-gradient text-white shadow'
+                : 'flex-1 py-2 text-sm font-bold rounded-xl transition text-warm-muted dark:text-emerald-200/70';
+            document.getElementById('authTabSignup').className = isSignup
+                ? 'flex-1 py-2 text-sm font-bold rounded-xl transition emerald-gradient text-white shadow'
+                : 'flex-1 py-2 text-sm font-bold rounded-xl transition text-warm-muted dark:text-emerald-200/70';
+            document.getElementById('authError').classList.add('hidden');
+            updateSubmitButtonLabel();
+        };
+
+        window.setAuthMethod = (method) => {
+            authMethod = method;
+            const isPhone = method === 'phone';
+            document.getElementById('emailMethodFields').classList.toggle('hidden', isPhone);
+            document.getElementById('phoneMethodFields').classList.toggle('hidden', !isPhone);
+            document.getElementById('methodEmailBtn').className = !isPhone
+                ? 'py-2 rounded-xl text-xs font-bold border border-emerald-500 bg-emerald-500/10 text-emerald-400 transition flex items-center justify-center gap-1.5'
+                : 'py-2 rounded-xl text-xs font-bold border border-warm-border dark:border-obs-border text-warm-muted dark:text-emerald-200/70 hover:border-amber-500/50 transition flex items-center justify-center gap-1.5';
+            document.getElementById('methodPhoneBtn').className = isPhone
+                ? 'py-2 rounded-xl text-xs font-bold border border-emerald-500 bg-emerald-500/10 text-emerald-400 transition flex items-center justify-center gap-1.5'
+                : 'py-2 rounded-xl text-xs font-bold border border-warm-border dark:border-obs-border text-warm-muted dark:text-emerald-200/70 hover:border-amber-500/50 transition flex items-center justify-center gap-1.5';
+            document.getElementById('authError').classList.add('hidden');
+            updateSubmitButtonLabel();
+        };
+
+        window.resetOtpStep = () => {
+            otpSent = false;
+            confirmationResult = null;
+            localOtpCode = null;
+            document.getElementById('otpStepBox').classList.add('hidden');
+            document.getElementById('authOtp').value = '';
+            document.getElementById('authPhone').disabled = false;
+            document.getElementById('countryCodeSelect').disabled = false;
+            updateSubmitButtonLabel();
+        };
+
+        window.handleAuthSubmit = async (e) => {
+            e.preventDefault();
+            const errBox = document.getElementById('authError');
+            errBox.classList.add('hidden');
+            const showErr = (msg) => { errBox.textContent = msg; errBox.classList.remove('hidden'); };
+
+            // 1) PHONE OTP FLOW
+            if (authMethod === 'phone') {
+                const dial = document.getElementById('countryCodeSelect').value;
+                const rawPhone = (document.getElementById('authPhone').value || '').replace(/\D/g, '').replace(/^0+/, '');
+                if (!rawPhone || rawPhone.length < 7) return showErr('يرجى إدخال رقم هاتف صحيح.');
+                const fullPhone = dial + rawPhone;
+
+                if (!otpSent) {
+                    if (useFirebase) {
+                        try {
+                            if (!recaptchaVerifier) {
+                                recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { size: 'invisible' });
+                            }
+                            confirmationResult = await signInWithPhoneNumber(auth, fullPhone, recaptchaVerifier);
+                            otpSent = true;
+                            pendingPhoneFull = fullPhone;
+                            document.getElementById('otpStepBox').classList.remove('hidden');
+                            document.getElementById('authPhone').disabled = true;
+                            document.getElementById('countryCodeSelect').disabled = true;
+                            document.getElementById('otpHint').textContent = `أُرسل إلى ${fullPhone}`;
+                            updateSubmitButtonLabel();
+                            showToast('تم إرسال كود التحقق عبر SMS 📩');
+                        } catch (err) {
+                            showErr('تعذر إرسال SMS (تأكد من تفعيل Phone Sign-in وإضافة النطاق في Firebase).');
+                        }
+                    } else {
+                        // Local simulation ready for instant preview
+                        localOtpCode = String(Math.floor(100000 + Math.random() * 900000));
+                        pendingPhoneFull = fullPhone;
+                        otpSent = true;
+                        document.getElementById('otpStepBox').classList.remove('hidden');
+                        document.getElementById('authPhone').disabled = true;
+                        document.getElementById('countryCodeSelect').disabled = true;
+                        document.getElementById('otpHint').textContent = `كود التجربة: ${localOtpCode}`;
+                        updateSubmitButtonLabel();
+                        showToast(`كود التحقق التجريبي: ${localOtpCode}`);
+                    }
+                    return;
+                }
+
+                const code = (document.getElementById('authOtp').value || '').trim();
+                if (code.length !== 6) return showErr('أدخل كود التحقق المكون من 6 أرقام.');
+
+                if (useFirebase && confirmationResult) {
+                    try {
+                        await confirmationResult.confirm(code);
+                        resetOtpStep();
+                        showToast('تم التحقق والدخول بنجاح! ✅');
+                    } catch (_) {
+                        showErr('كود التحقق غير صحيح أو منتهي الصلاحية.');
+                    }
+                } else {
+                    if (code !== localOtpCode) return showErr('كود التحقق غير مطابق.');
+                    let user = localDB.users.find(u => u.phone === pendingPhoneFull);
+                    if (!user) {
+                        const name = document.getElementById('authName').value.trim() || 'مستخدم ' + pendingPhoneFull.slice(-4);
+                        const username = document.getElementById('authUsername').value.trim() || ('vp_' + pendingPhoneFull.slice(-4));
+                        user = {
+                            id: 'u_' + Date.now(),
+                            name,
+                            username,
+                            phone: pendingPhoneFull,
+                            bio: 'عضو جديد في Viewpoint ✨',
+                            color: AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)],
+                            createdAt: Date.now()
+                        };
+                        localDB.users.push(user);
+                    }
+                    localDB.sessionUid = user.id;
+                    saveLocalDB(localDB);
+                    currentUser = { uid: user.id, phoneNumber: user.phone };
+                    currentProfile = user;
+                    resetOtpStep();
+                    syncLocalStateToUI();
+                    enterAppUI();
+                    showToast('تم تسجيل الدخول برقم الهاتف! 🎉');
+                }
+                return;
+            }
+
+            // 2) EMAIL & PASSWORD FLOW
+            const email = document.getElementById('authEmail').value.trim();
+            const pass = document.getElementById('authPassword').value;
+            if (!email || !pass || pass.length < 6) return showErr('أدخل بريداً إلكترونياً صحيحاً وكلمة مرور (6 أحرف على الأقل).');
+
+            if (useFirebase) {
+                try {
+                    if (authMode === 'signup') await createUserWithEmailAndPassword(auth, email, pass);
+                    else await signInWithEmailAndPassword(auth, email, pass);
+                } catch (_) {
+                    showErr('تأكد من صحة البريد الإلكتروني وكلمة المرور.');
+                }
+            } else {
+                if (authMode === 'signup') {
+                    if (localDB.users.some(u => u.email === email)) return showErr('هذا البريد الإلكتروني مسجل بالفعل.');
+                    const user = {
+                        id: 'u_' + Date.now(),
+                        name: document.getElementById('authName').value.trim() || email.split('@')[0],
+                        username: document.getElementById('authUsername').value.trim() || email.split('@')[0],
+                        email,
+                        password: pass,
+                        bio: 'عضو جديد في Viewpoint ✨',
+                        color: AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)],
+                        createdAt: Date.now()
+                    };
+                    localDB.users.push(user);
+                    localDB.sessionUid = user.id;
+                    saveLocalDB(localDB);
+                    currentUser = { uid: user.id, email };
+                    currentProfile = user;
+                    syncLocalStateToUI();
+                    enterAppUI();
+                } else {
+                    const user = localDB.users.find(u => u.email === email && u.password === pass);
+                    if (!user) return showErr('البريد الإلكتروني أو كلمة المرور غير صحيحة.');
+                    localDB.sessionUid = user.id;
+                    saveLocalDB(localDB);
+                    currentUser = { uid: user.id, email };
+                    currentProfile = user;
+                    syncLocalStateToUI();
+                    enterAppUI();
+                }
+            }
+        };
+
+        window.handleGuestEnter = async () => {
+            if (useFirebase) {
+                try {
+                    await signInAnonymously(auth);
+                    showToast('مرحباً بك في Viewpoint! ✨');
+                } catch (_) { showToast('تعذر الدخول كزائر.'); }
+            } else {
+                let guest = localDB.users.find(u => u.isGuest);
+                if (!guest) {
+                    guest = {
+                        id: 'guest_' + Date.now(),
+                        name: 'زائر فيوبوينت',
+                        username: 'guest_vp',
+                        bio: 'أتصفح وأستكشف مجتمع Viewpoint ✨',
+                        color: AVATAR_COLORS[1],
+                        isGuest: true,
+                        createdAt: Date.now()
+                    };
+                    localDB.users.push(guest);
+                }
+                localDB.sessionUid = guest.id;
+                saveLocalDB(localDB);
+                currentUser = { uid: guest.id };
+                currentProfile = guest;
+                syncLocalStateToUI();
+                enterAppUI();
+                showToast('مرحباً بك في Viewpoint! ✨');
+            }
+        };
+
+        window.signOutUser = async () => {
+            if (chatUnsub) chatUnsub();
+            if (useFirebase) await signOut(auth);
+            else {
+                localDB.sessionUid = null;
+                saveLocalDB(localDB);
+                currentUser = null;
+                currentProfile = null;
+                exitAppUI();
+            }
+            showToast('تم تسجيل الخروج بنجاح');
+        };
+
+        // ==================== UI HELPERS ====================
+        function getInitial(name) { return (name || 'V').trim().charAt(0).toUpperCase(); }
+        function setAvatarEl(el, profile) {
+            if (!el || !profile) return;
+            el.style.background = profile.color || AVATAR_COLORS[0];
+            el.textContent = getInitial(profile.name);
+        }
+        function updateProfileUI() {
+            if (!currentProfile) return;
+            setAvatarEl(document.getElementById('topAvatar'), currentProfile);
+            setAvatarEl(document.getElementById('sideAvatar'), currentProfile);
+            setAvatarEl(document.getElementById('composerMiniAvatar'), currentProfile);
+            setAvatarEl(document.getElementById('profileBigAvatar'), currentProfile);
+            document.getElementById('sideName').textContent = currentProfile.name;
+            document.getElementById('sideUsername').textContent = '@' + currentProfile.username;
+            document.getElementById('profileName').textContent = currentProfile.name;
+            document.getElementById('profileUsername').textContent = '@' + currentProfile.username;
+            document.getElementById('profileBio').textContent = currentProfile.bio || '';
+            const phEl = document.getElementById('profilePhone');
+            if (currentProfile.phone) { phEl.textContent = currentProfile.phone; phEl.classList.remove('hidden'); }
+            else phEl.classList.add('hidden');
+        }
+        function updateStats() {
+            if (!currentUser) return;
+            document.getElementById('sidePostsCount').textContent = allPosts.filter(p => p.authorId === currentUser.uid).length;
+            document.getElementById('sideFriendsCount').textContent = allFriendships.filter(f => f.status === 'accepted' && (f.fromId === currentUser.uid || f.toId === currentUser.uid)).length;
+        }
+        function formatTime(ts) {
+            if (!ts) return 'الآن';
+            const diff = Math.floor((Date.now() - ts) / 60000);
+            if (diff < 1) return 'الآن';
+            if (diff < 60) return `منذ ${diff} د`;
+            const hrs = Math.floor(diff / 60);
+            if (hrs < 24) return `منذ ${hrs} س`;
+            return new Date(ts).toLocaleDateString('ar-EG');
+        }
+        window.toggleTheme = () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            document.getElementById('themeIcon').className = isDark ? 'fa-solid fa-sun text-amber-400' : 'fa-solid fa-moon text-emerald-700';
+        };
+        window.switchTab = (tab) => {
+            document.querySelectorAll('.app-view').forEach(s => s.classList.add('hidden'));
+            const view = document.getElementById(`view-${tab}`);
+            if (view) view.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(b => {
+                const active = b.dataset.nav === tab;
+                b.className = active
+                    ? 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-sm transition emerald-gradient text-white shadow'
+                    : 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-bold text-sm transition hover:bg-warm-surface dark:hover:bg-obs-hover text-warm-text dark:text-emerald-100/80';
+            });
+            document.querySelectorAll('.mnav-btn').forEach(b => {
+                const active = b.dataset.mnav === tab;
+                b.classList.toggle('text-amber-500', active);
+                b.classList.toggle('text-warm-muted', !active);
+                b.classList.toggle('dark:text-emerald-200/60', !active);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        window.showToast = (msg) => {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3000);
+        };
+
+        // ==================== STORIES ====================
+        window.openStoryModal = () => document.getElementById('storyModal').classList.remove('hidden');
+        window.closeStoryModal = () => document.getElementById('storyModal').classList.add('hidden');
+        window.pickStoryColor = (c) => { selectedStoryColor = c; showToast('تم اختيار لون القصة'); };
+        window.publishStory = async () => {
+            const text = document.getElementById('storyText').value.trim();
+            if (!text || !currentUser) return;
+            const item = { authorId: currentUser.uid, authorName: currentProfile.name, text, gradient: selectedStoryColor, createdAt: Date.now() };
+            if (useFirebase) await addDoc(pubCol('stories'), item);
+            else { localDB.stories.push({ id: 's_' + Date.now(), ...item }); saveLocalDB(localDB); syncLocalStateToUI(); }
+            document.getElementById('storyText').value = '';
+            closeStoryModal();
+            showToast('تم نشر قصتك! ✨');
+        };
+        function renderStories() {
+            const rail = document.getElementById('storiesRail');
+            let html = `
+                <button onclick="openStoryModal()" class="shrink-0 w-24 h-36 rounded-2xl bg-warm-surface dark:bg-obs-surface border-2 border-dashed border-amber-500/50 flex flex-col items-center justify-center gap-2 hover:border-amber-400 transition">
+                    <div class="w-9 h-9 rounded-full warm-gradient text-white flex items-center justify-center shadow"><i class="fa-solid fa-plus"></i></div>
+                    <span class="text-[11px] font-bold">قصتك</span>
+                </button>`;
+            allStories.forEach(s => {
+                html += `
+                    <div class="shrink-0 w-28 h-36 rounded-2xl p-[2px] story-ring shadow-md">
+                        <div class="w-full h-full rounded-[14px] bg-gradient-to-br ${s.gradient || 'from-emerald-600 to-teal-700'} p-2.5 flex flex-col justify-between text-white">
+                            <p class="text-[11px] font-bold leading-snug line-clamp-4">${s.text}</p>
+                            <span class="text-[10px] font-semibold opacity-90 truncate">${s.authorName}</span>
+                        </div>
+                    </div>`;
+            });
+            rail.innerHTML = html;
+        }
+
+        // ==================== COMPOSER & POSTS ====================
+        window.openComposer = (type = '') => {
+            document.getElementById('composerModal').classList.remove('hidden');
+            if (type === 'video') document.getElementById('postMediaUrl').focus();
+        };
+        window.closeComposer = () => {
+            document.getElementById('composerModal').classList.add('hidden');
+            document.getElementById('postText').value = '';
+            document.getElementById('postMediaUrl').value = '';
+            document.getElementById('postMediaPreview').classList.add('hidden');
+            document.getElementById('postMediaPreview').innerHTML = '';
+            pendingMedia = null; selectedMood = '';
+        };
+        window.selectMood = (m) => { selectedMood = m; showToast(`تم إضافة وسم: ${m}`); };
+        window.handlePostFile = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const isVideo = file.type.startsWith('video/');
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                pendingMedia = { type: isVideo ? 'video' : 'image', url: ev.target.result };
+                const prev = document.getElementById('postMediaPreview');
+                prev.innerHTML = isVideo
+                    ? `<video src="${ev.target.result}" controls class="w-full max-h-56 object-cover"></video>`
+                    : `<img src="${ev.target.result}" class="w-full max-h-56 object-cover">`;
+                prev.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        };
+        window.publishPost = async () => {
+            const text = document.getElementById('postText').value.trim();
+            const urlInput = document.getElementById('postMediaUrl').value.trim();
+            let media = pendingMedia;
+            if (!media && urlInput) {
+                const isVid = /\.(mp4|webm|ogg)(\?|$)/i.test(urlInput);
+                media = { type: isVid ? 'video' : 'image', url: urlInput };
+            }
+            if (!text && !media) { showToast('اكتب نصاً أو أرفق وسائط أولاً'); return; }
+            const postObj = {
+                authorId: currentUser.uid,
+                authorName: currentProfile.name,
+                authorColor: currentProfile.color,
+                text,
+                mood: selectedMood,
+                mediaType: media ? media.type : null,
+                mediaUrl: media ? media.url : null,
+                reactions: {},
+                comments: [],
+                createdAt: Date.now()
+            };
+            if (useFirebase) await addDoc(pubCol('posts'), postObj);
+            else { localDB.posts.push({ id: 'p_' + Date.now(), ...postObj }); saveLocalDB(localDB); syncLocalStateToUI(); }
+            closeComposer();
+            showToast('تم نشر منشورك! 🚀');
+        };
+
+        function buildPostCard(p) {
+            const reactionsObj = p.reactions || {};
+            const myReact = currentUser ? (reactionsObj[currentUser.uid] || null) : null;
+            const totalReacts = Object.keys(reactionsObj).length;
+            const comments = p.comments || [];
+            let mediaHTML = '';
+            if (p.mediaType === 'image' && p.mediaUrl) mediaHTML = `<img src="${p.mediaUrl}" class="w-full max-h-[460px] object-cover rounded-2xl border border-warm-border/50 dark:border-obs-border/50">`;
+            else if (p.mediaType === 'video' && p.mediaUrl) mediaHTML = `<video src="${p.mediaUrl}" controls class="w-full max-h-[460px] rounded-2xl bg-black"></video>`;
+
+            return `
+                <article class="rounded-2xl bg-warm-card dark:bg-obs-card border border-warm-border dark:border-obs-border p-4 shadow-sm space-y-3 animate-fade-up">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold text-white shadow" style="background:${p.authorColor || AVATAR_COLORS[0]}">${getInitial(p.authorName)}</div>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <p class="font-bold text-sm">${p.authorName}</p>
+                                ${p.mood ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500">${p.mood}</span>` : ''}
+                            </div>
+                            <p class="text-[11px] text-warm-muted dark:text-emerald-300/60">${formatTime(p.createdAt)}</p>
+                        </div>
+                    </div>
+                    ${p.text ? `<p class="text-sm leading-relaxed whitespace-pre-line">${p.text}</p>` : ''}
+                    ${mediaHTML}
+                    <div class="flex items-center justify-between pt-2 border-t border-warm-border/60 dark:border-obs-border/60">
+                        <div class="flex items-center gap-1">
+                            ${Object.entries(REACTIONS).map(([key, meta]) => `
+                                <button onclick="toggleReaction('${p.id}', '${key}', '${p.authorId}')"
+                                    class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 ${myReact === key ? 'bg-emerald-500/20 text-emerald-400 ring-1 ring-emerald-500/40' : 'hover:bg-warm-surface dark:hover:bg-obs-surface'}">
+                                    <span>${meta.emoji}</span>
+                                </button>`).join('')}
+                            <span class="text-xs font-bold text-warm-muted dark:text-emerald-200/70 mr-1">${totalReacts}</span>
+                        </div>
+                        <span class="text-xs text-warm-muted dark:text-emerald-200/60"><i class="fa-regular fa-comment ml-1"></i>${comments.length} تعليق</span>
+                    </div>
+                    <div class="space-y-2 pt-1">
+                        ${comments.map(c => `<div class="bg-warm-surface dark:bg-obs-surface rounded-xl px-3 py-2 text-xs"><span class="font-bold text-emerald-500">${c.authorName}: </span><span>${c.text}</span></div>`).join('')}
+                        <form onsubmit="addComment(event, '${p.id}', '${p.authorId}')" class="flex gap-2">
+                            <input type="text" required placeholder="أضف تعليقاً..." class="flex-1 bg-warm-surface dark:bg-obs-surface rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <button type="submit" class="px-3 py-2 rounded-xl emerald-gradient text-white text-xs font-bold">إرسال</button>
+                        </form>
+                    </div>
+                </article>`;
+        }
+
+        function renderFeed() {
+            const q = (document.getElementById('globalSearch').value || '').trim().toLowerCase();
+            const list = allPosts.filter(p => !q || (p.text || '').toLowerCase().includes(q) || (p.authorName || '').toLowerCase().includes(q));
+            document.getElementById('feedContainer').innerHTML = list.length ? list.map(buildPostCard).join('') : `
+                <div class="rounded-2xl bg-warm-card dark:bg-obs-card border border-dashed border-emerald-500/30 p-10 text-center space-y-2">
+                    <i class="fa-solid fa-sparkles text-3xl text-amber-500"></i>
+                    <p class="font-extrabold">كن أول من يشارك لحظة على Viewpoint</p>
+                    <p class="text-xs text-warm-muted dark:text-emerald-200/60">انشر أول منشور الآن ليظهر مباشرة.</p>
+                </div>`;
+        }
+        function renderVideos() {
+            const vids = allPosts.filter(p => p.mediaType === 'video');
+            document.getElementById('videosContainer').innerHTML = vids.length ? vids.map(buildPostCard).join('') : `
+                <div class="rounded-2xl bg-warm-card dark:bg-obs-card border border-dashed border-emerald-500/30 p-10 text-center text-sm text-warm-muted dark:text-emerald-200/60">
+                    لا توجد فيديوهات بعد. اضغط على "+ رفع فيديو" لإضافة أول مقطع!
+                </div>`;
+        }
+        function renderMyPosts() {
+            const mine = allPosts.filter(p => currentUser && p.authorId === currentUser.uid);
+            document.getElementById('myPostsContainer').innerHTML = mine.length ? mine.map(buildPostCard).join('') : `
+                <div class="rounded-2xl bg-warm-card dark:bg-obs-card border border-dashed border-warm-border dark:border-obs-border p-8 text-center text-sm text-warm-muted dark:text-emerald-200/60">
+                    لم تقم بنشر أي منشورات بعد.
+                </div>`;
+        }
+
+        window.toggleReaction = async (postId, key, authorId) => {
+            const post = allPosts.find(p => p.id === postId);
+            if (!post || !currentUser) return;
+            const reacts = { ...(post.reactions || {}) };
+            if (reacts[currentUser.uid] === key) delete reacts[currentUser.uid];
+            else reacts[currentUser.uid] = key;
+            if (useFirebase) await updateDoc(pubDoc('posts', postId), { reactions: reacts });
+            else {
+                const lp = localDB.posts.find(p => p.id === postId);
+                if (lp) lp.reactions = reacts;
+                saveLocalDB(localDB); syncLocalStateToUI();
+            }
+            if (authorId !== currentUser.uid && reacts[currentUser.uid]) {
+                const notif = { toUserId: authorId, text: `تفاعل ${currentProfile.name} (${REACTIONS[key].emoji}) مع منشورك`, read: false, createdAt: Date.now() };
+                if (useFirebase) await addDoc(pubCol('notifications'), notif);
+                else { localDB.notifications.push({ id: 'n_' + Date.now(), ...notif }); saveLocalDB(localDB); }
+            }
+        };
+
+        window.addComment = async (e, postId, authorId) => {
+            e.preventDefault();
+            const input = e.target.querySelector('input');
+            const text = input.value.trim();
+            if (!text || !currentUser) return;
+            const post = allPosts.find(p => p.id === postId);
+            if (!post) return;
+            const comments = [...(post.comments || []), { authorId: currentUser.uid, authorName: currentProfile.name, text, createdAt: Date.now() }];
+            if (useFirebase) await updateDoc(pubDoc('posts', postId), { comments });
+            else {
+                const lp = localDB.posts.find(p => p.id === postId);
+                if (lp) lp.comments = comments;
+                saveLocalDB(localDB); syncLocalStateToUI();
+            }
+            input.value = '';
+        };
+
+        // ==================== FRIENDS, CHAT & NOTIFICATIONS ====================
+        function renderCommunity() {
+            const others = allUsers.filter(u => currentUser && u.id !== currentUser.uid).slice(0, 6);
+            document.getElementById('sideCommunityList').innerHTML = others.length ? others.map(u => `
+                <button onclick="startChat('${u.id}')" class="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-warm-surface dark:hover:bg-obs-hover transition text-right">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs text-white" style="background:${u.color || AVATAR_COLORS[0]}">${getInitial(u.name)}</div>
+                    <span class="text-xs font-bold truncate">${u.name}</span>
+                </button>`).join('') : `<p class="text-xs text-warm-muted dark:text-emerald-200/60">لا يوجد أعضاء آخرون بعد.</p>`;
+        }
+
+        function renderFriendsView() {
+            if (!currentUser) return;
+            const incoming = allFriendships.filter(f => f.toId === currentUser.uid && f.status === 'pending');
+            const badge = document.getElementById('friendsBadge');
+            if (incoming.length) { badge.textContent = incoming.length; badge.classList.remove('hidden'); } else badge.classList.add('hidden');
+            document.getElementById('requestsList').innerHTML = incoming.length ? incoming.map(f => {
+                const u = allUsers.find(x => x.id === f.fromId) || { name: 'عضو' };
+                return `<div class="flex items-center justify-between bg-warm-surface dark:bg-obs-surface p-3 rounded-xl">
+                    <span class="text-sm font-bold">${u.name}</span>
+                    <div class="flex gap-2">
+                        <button onclick="respondFriend('${f.id}', 'accepted', '${f.fromId}')" class="px-3 py-1.5 rounded-lg emerald-gradient text-white text-xs font-bold">قبول</button>
+                        <button onclick="deleteFriend('${f.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 text-rose-400 text-xs font-bold">رفض</button>
+                    </div></div>`;
+            }).join('') : `<p class="text-xs text-warm-muted dark:text-emerald-200/60">لا توجد طلبات صداقة حالياً.</p>`;
+
+            const acceptedIds = allFriendships.filter(f => f.status === 'accepted' && (f.fromId === currentUser.uid || f.toId === currentUser.uid))
+                .map(f => f.fromId === currentUser.uid ? f.toId : f.fromId);
+            const myFriends = allUsers.filter(u => acceptedIds.includes(u.id));
+            document.getElementById('friendsList').innerHTML = myFriends.length ? myFriends.map(u => `
+                <div class="flex items-center justify-between p-3 rounded-xl bg-warm-surface dark:bg-obs-surface">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white shrink-0" style="background:${u.color || AVATAR_COLORS[0]}">${getInitial(u.name)}</div>
+                        <span class="text-sm font-bold truncate">${u.name}</span>
+                    </div>
+                    <button onclick="startChat('${u.id}')" class="w-8 h-8 rounded-lg emerald-gradient text-white flex items-center justify-center"><i class="fa-solid fa-message text-xs"></i></button>
+                </div>`).join('') : `<p class="text-xs text-warm-muted dark:text-emerald-200/60 col-span-2">قائمة أصدقائك فارغة حالياً.</p>`;
+
+            const others = allUsers.filter(u => u.id !== currentUser.uid && !acceptedIds.includes(u.id));
+            document.getElementById('discoverUsersList').innerHTML = others.length ? others.map(u => {
+                const sent = allFriendships.some(f => f.fromId === currentUser.uid && f.toId === u.id && f.status === 'pending');
+                return `<div class="flex items-center justify-between p-3 rounded-xl bg-warm-surface dark:bg-obs-surface">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-xl flex items-center justify-center font-bold text-white shrink-0" style="background:${u.color || AVATAR_COLORS[0]}">${getInitial(u.name)}</div>
+                        <span class="text-sm font-bold truncate">${u.name}</span>
+                    </div>
+                    ${sent ? `<span class="text-[11px] font-bold text-amber-500">تم الإرسال</span>` : `<button onclick="sendFriendReq('${u.id}')" class="px-3 py-1.5 rounded-lg warm-gradient text-white text-xs font-bold">إضافة</button>`}
+                </div>`;
+            }).join('') : `<p class="text-xs text-warm-muted dark:text-emerald-200/60 col-span-2">لا يوجد أعضاء جدد لاكتشافهم حالياً.</p>`;
+        }
+
+        window.sendFriendReq = async (toId) => {
+            const obj = { fromId: currentUser.uid, toId, status: 'pending', createdAt: Date.now() };
+            if (useFirebase) await addDoc(pubCol('friendships'), obj);
+            else { localDB.friendships.push({ id: 'f_' + Date.now(), ...obj }); saveLocalDB(localDB); syncLocalStateToUI(); }
+            showToast('تم إرسال طلب الصداقة!');
+        };
+        window.respondFriend = async (id, status) => {
+            if (useFirebase) await updateDoc(pubDoc('friendships', id), { status });
+            else { const f = localDB.friendships.find(x => x.id === id); if (f) f.status = status; saveLocalDB(localDB); syncLocalStateToUI(); }
+            showToast('تم قبول الصداقة! 🤝');
+        };
+        window.deleteFriend = async (id) => {
+            if (useFirebase) await deleteDoc(pubDoc('friendships', id));
+            else { localDB.friendships = localDB.friendships.filter(x => x.id !== id); saveLocalDB(localDB); syncLocalStateToUI(); }
+            showToast('تم حذف الطلب');
+        };
+
+        function renderChatUsers() {
+            const others = allUsers.filter(u => currentUser && u.id !== currentUser.uid);
+            document.getElementById('chatUsersList').innerHTML = others.length ? others.map(u => `
+                <button onclick="startChat('${u.id}')" class="w-full flex items-center gap-2.5 p-3 hover:bg-warm-surface dark:hover:bg-obs-hover text-right transition ${activeChatUserId === u.id ? 'bg-emerald-500/10' : ''}">
+                    <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs text-white shrink-0" style="background:${u.color || AVATAR_COLORS[0]}">${getInitial(u.name)}</div>
+                    <span class="text-xs font-bold truncate">${u.name}</span>
+                </button>`).join('') : `<p class="p-3 text-xs text-warm-muted">لا يوجد أعضاء بعد.</p>`;
+        }
+        function renderLocalChatMessages(userId) {
+            const roomId = [currentUser.uid, userId].sort().join('_');
+            const msgs = localDB.messages.filter(m => m.roomId === roomId).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+            const box = document.getElementById('chatMessagesBox');
+            box.innerHTML = msgs.length ? msgs.map(m => `
+                <div class="flex ${m.senderId === currentUser.uid ? 'justify-start' : 'justify-end'}">
+                    <div class="max-w-[78%] px-3.5 py-2 rounded-2xl text-sm ${m.senderId === currentUser.uid ? 'emerald-gradient text-white rounded-br-sm' : 'bg-warm-surface dark:bg-obs-surface rounded-bl-sm'}">${m.text}</div>
+                </div>`).join('') : `<p class="text-center text-xs text-warm-muted dark:text-emerald-200/50 py-10">ابدأ المحادثة الآن 👋</p>`;
+            box.scrollTop = box.scrollHeight;
+        }
+        window.startChat = (userId) => {
+            activeChatUserId = userId;
+            switchTab('messages');
+            const target = allUsers.find(u => u.id === userId);
+            document.getElementById('activeChatHeader').textContent = target ? `محادثة مع ${target.name}` : 'المحادثة';
+            document.getElementById('chatMsgInput').disabled = false;
+            document.getElementById('chatSendBtn').disabled = false;
+            if (useFirebase) {
+                const roomId = [currentUser.uid, userId].sort().join('_');
+                if (chatUnsub) chatUnsub();
+                chatUnsub = onSnapshot(pubCol('messages'), (snap) => {
+                    const msgs = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(m => m.roomId === roomId).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    const box = document.getElementById('chatMessagesBox');
+                    box.innerHTML = msgs.length ? msgs.map(m => `
+                        <div class="flex ${m.senderId === currentUser.uid ? 'justify-start' : 'justify-end'}">
+                            <div class="max-w-[78%] px-3.5 py-2 rounded-2xl text-sm ${m.senderId === currentUser.uid ? 'emerald-gradient text-white rounded-br-sm' : 'bg-warm-surface dark:bg-obs-surface rounded-bl-sm'}">${m.text}</div>
+                        </div>`).join('') : `<p class="text-center text-xs text-warm-muted dark:text-emerald-200/50 py-10">ابدأ المحادثة الآن 👋</p>`;
+                    box.scrollTop = box.scrollHeight;
+                });
+            } else {
+                renderLocalChatMessages(userId);
+            }
+        };
+        window.sendChatMessage = async (e) => {
+            e.preventDefault();
+            if (!activeChatUserId) return;
+            const input = document.getElementById('chatMsgInput');
+            const text = input.value.trim();
+            if (!text) return;
+            const roomId = [currentUser.uid, activeChatUserId].sort().join('_');
+            input.value = '';
+            const msg = { roomId, senderId: currentUser.uid, receiverId: activeChatUserId, text, createdAt: Date.now() };
+            if (useFirebase) await addDoc(pubCol('messages'), msg);
+            else { localDB.messages.push({ id: 'm_' + Date.now(), ...msg }); saveLocalDB(localDB); renderLocalChatMessages(activeChatUserId); }
+        };
+
+        function renderNotifications() {
+            const unread = allNotifications.filter(n => !n.read).length;
+            const badge = document.getElementById('notifBadge');
+            if (unread) { badge.textContent = unread; badge.classList.remove('hidden'); } else badge.classList.add('hidden');
+            document.getElementById('notificationsList').innerHTML = allNotifications.length ? allNotifications.map(n => `
+                <div class="p-4 flex items-center justify-between ${n.read ? 'opacity-70' : 'bg-emerald-500/5'}">
+                    <div><p class="text-sm font-semibold">${n.text}</p><p class="text-[11px] text-warm-muted dark:text-emerald-300/60 mt-0.5">${formatTime(n.createdAt)}</p></div>
+                    ${!n.read ? `<span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>` : ''}
+                </div>`).join('') : `<div class="p-10 text-center text-sm text-warm-muted dark:text-emerald-200/60">لا توجد إشعارات حتى الآن.</div>`;
+        }
+        window.markAllNotifsRead = async () => {
+            if (useFirebase) {
+                for (const n of allNotifications.filter(x => !x.read)) await updateDoc(pubDoc('notifications', n.id), { read: true });
+            } else {
+                localDB.notifications.forEach(n => { if (n.toUserId === currentUser?.uid) n.read = true; });
+                saveLocalDB(localDB); syncLocalStateToUI();
+            }
+            showToast('تم تحديد جميع الإشعارات كمقروءة');
+        };
+
+        // ==================== PROFILE EDIT ====================
+        window.openEditProfileModal = () => {
+            document.getElementById('editNameInput').value = currentProfile.name;
+            document.getElementById('editBioInput').value = currentProfile.bio || '';
+            document.getElementById('editProfileModal').classList.remove('hidden');
+        };
+        window.closeEditProfileModal = () => document.getElementById('editProfileModal').classList.add('hidden');
+        window.saveProfileEdits = async () => {
+            const name = document.getElementById('editNameInput').value.trim();
+            const bio = document.getElementById('editBioInput').value.trim();
+            if (!name) return;
+            if (useFirebase) await updateDoc(pubDoc('users', currentUser.uid), { name, bio });
+            else {
+                const u = localDB.users.find(x => x.id === currentUser.uid);
+                if (u) { u.name = name; u.bio = bio; }
+                saveLocalDB(localDB); syncLocalStateToUI();
+            }
+            currentProfile.name = name; currentProfile.bio = bio;
+            updateProfileUI(); closeEditProfileModal();
+            showToast('تم تحديث ملفك الشخصي ✅');
+        };
+    </script>
+</body>
+</html>
