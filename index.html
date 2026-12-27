@@ -161,7 +161,68 @@ button.primary{background:linear-gradient(135deg,#087653,#15966c);border:0}
   }
   .mobile-nav button.active{background:#e5f2eb;color:var(--green);font-weight:bold}
   .toast{bottom:74px}
+html, body {
+  max-width: 100%;
+  overflow-x: hidden;
 }
+
+.app, .layout, .grid, .main, .content, .feed, .card, .post {
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+
+.top {
+  flex-wrap: wrap !important;
+  gap: 8px;
+}
+
+.top-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  max-width: 100%;
+}
+
+.iconbtn {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  padding: 0 !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+}
+
+svg, img.icon, .icon, .emoji {
+  max-width: 22px !important;
+  max-height: 22px !important;
+  font-size: 16px !important;
+  line-height: 1.2 !important;
+}
+
+@media (max-width: 768px) {
+  .layout, .grid, .row, .container-flex {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 12px !important;
+  }
+
+  .sidebar, .left-col, .right-col, aside {
+    width: 100% !important;
+    max-width: 100% !important;
+    position: static !important;
+  }
+
+  .search {
+    min-width: 100% !important;
+    max-width: 100% !important;
+    order: 3;
+  }
+}
+  
 </style>
 </head>
 <body>
