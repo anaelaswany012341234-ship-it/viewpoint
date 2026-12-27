@@ -25,15 +25,15 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:#164235;color:#fff;padding:10px 14px;border-radius:12px}
-button:hover{filter:brightness(1.12)}
-button.primary{background:linear-gradient(135deg,#087653,#15966c);border:0}
-button.ghost{background:transparent;color:var(--green)}
-button.danger{background:#542b2b;border-color:#814646}
-.muted{color:var(--muted)}
-.small{font-size:12px}
-.hidden{display:none!important}
+زر، حقل إدخال ، منطقة نص ، تحديد { الخط : موروث }
+زر { المؤشر : مؤشر ؛ الحدود : 1 بكسل  صلب  متغير ( --line ) ؛ الخلفية : #164235؛ اللون : #fff؛ الحشو : 10 بكسل  14 بكسل ؛ نصف قطر الحدود : 12 بكسل }
+زر : عند التمرير { فلتر : السطوع ( 1.12 ) }
+button.primary { background : linear - gradient ( 135deg , #087653, # 15966c ) ; border : 0 }
+زر . شبح { الخلفية : شفافة ؛ اللون : متغير ( --أخضر ) }
+زر . خطر { الخلفية : #542b2b؛ لون الحدود : #814646 }
+.muted { color : var ( --muted ) }​
+. small { font-size : 12 px }
+.hidden { display : none ! important }
 .app{max-width:1400px;margin:auto}
 .top{
   position:sticky;top:0;z-index:10;background:#ffffffed;backdrop-filter:blur(16px);
@@ -63,12 +63,7 @@ button.danger{background:#542b2b;border-color:#814646}
 .story{min-width:76px;text-align:center;font-size:12px;color:var(--muted);cursor:pointer}
 .story .circle{
   width:62px;height:62px;margin:auto auto 7px;border-radius:50%;display:grid;place-items:center;
-  background:linear-gradient(135deg,#d8b76c,#087653);border:3px solid #55d6a2;font-size:24px;color:#fff
-}
-.composer{display:flex;gap:10px;align-items:center}
-.avatar{
-  width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#d9b66c,#087653);
-  color:#fff;display:grid;place-items:center;font-weight:bold;flex:none;overflow:hidden
+  background:linear-gradient(135deg,#d8b  color:#fff;display:grid;place-items:center;font-weight:bold;flex:none;overflow:hidden
 }
 .composer input{flex:1;background:#f7faf8;border:1px solid var(--line);border-radius:24px;padding:12px 14px;color:var(--text)}
 .posthead{display:flex;align-items:center;gap:10px;position:relative}
@@ -111,6 +106,11 @@ button.danger{background:#542b2b;border-color:#814646}
 .modalbox{width:min(650px,100%);max-height:90vh;overflow:auto;padding:20px}
 .modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .field{margin:11px 0}
+76c,#087653);border:3px solid #55d6a2;font-size:24px;color:#fff
+}
+.composer{display:flex;gap:10px;align-items:center}
+.avatar{
+  width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#d9b66c,#087653);
 .field label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .phone-row{display:grid;grid-template-columns:165px 1fr;gap:8px}
@@ -1470,5 +1470,255 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 populateCountries();
 toggleContactField();
 </script>
+  <style>
+  .vp-comments-box {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #e5e7eb;
+  }
+  .vp-comment-form, .vp-reply-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .vp-comment-input, .vp-reply-input {
+    flex: 1;
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 20px;
+    font-size: 14px;
+  }
+  .vp-comment-btn, .vp-reply-btn {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 20px;
+    background: #082b;
+    color: #fff;
+    font-size: 13px;
+  }
+  </style>
+  <style>
+  .vp-comment-item {
+    background: #f9fafb;
+    border-radius: 12px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .vp-comment-author {
+    font-weight: 700;
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+  .vp-comment-text {
+    font-size: 14px;
+    margin-bottom: 6px;
+    word-break: break-word;
+  }
+  .vp-comment-actions {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    color: #4b5563;
+  }
+  .vp-action-btn {
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: 12px;
+  }
+  .vp-action-btn.liked {
+    color: #e11d48;
+    font-weight: 700;
+  }
+  .vp-replies-list {
+    margin-top: 8px;
+    margin-right: 18px;
+    padding-right: 10px;
+    border-right: 2px solid #d1d5db;
+  }
+  .vp-reply-item {
+    background: #ffffff;
+    border-radius: 10px;
+    padding: 7px 10px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const VP_SB_URL = "https://kuvvsnpqfrwdkodrmzsk.supabase.co";
+  const VP_SB_KEY = "ضع_هنا_const VP_SB_KEY = "مفتاح_الـ_anon_الخاص_بمشروعك";
+    _الخاص_بمشروعك";
+  const vpSupabase = window.supabase
+    ? window.supabase.createClient(VP_SB_URL, VP_SB_KEY)
+    : null;
+
+  function vpGetCurrentUserName() {
+    return localStorage.getItem("vp_user_name") || "مستخدم وجهة نظر";
+  }
+
+  async function vpLoadComments(postId) {
+    const listEl = document.getElementById("vp-comments-list-" + postId);
+    if (!listEl || !vpSupabase) return;
+
+    const { data: comments, error } = await vpSupabase
+      .from("comments")
+      .select("*")
+      .eq("post_id", String(postId))
+      .order("created_at", { ascending: true });
+
+    if (error) {
+      listEl.innerHTML = '<div style="color:#dc2626;font-size:12px;">تعذر تحميل التعليقات</div>';
+      return;
+    }
+
+    const commentIds = (comments || []).map(c => c.id);
+    let repliesByComment = {};
+
+    if (commentIds.length > 0) {
+      const { data: replies } = await vpSupabase
+        .from("comment_replies")
+        .select("*")
+        .in("comment_id", commentIds)
+        .order("created_at", { ascending: true });
+
+      (replies || []).forEach(r => {
+        if (!repliesByComment[r.comment_id]) repliesByComment[r.comment_id] = [];
+        repliesByComment[r.comment_id].push(r);
+      });
+    }
+
+    vpRenderCommentsList(postId, comments || [], repliesByComment);
+  }
+      </script>
+  <script>
+  function vpRenderCommentsList(postId, comments, repliesByComment) {
+    const listEl = document.getElementById("vp-comments-list-" + postId);
+    if (!listEl) return;
+
+    if (!comments.length) {
+      listEl.innerHTML = '<div style="font-size:12px;color:#6b7280;">لا توجد تعليقات بعد، كن أول من يعلق.</div>';
+      return;
+    }
+
+    listEl.innerHTML = comments.map(c => {
+      const replies = repliesByComment[c.id] || [];
+      const liked = localStorage.getItem("vp_liked_comment_" + c.id) === "1";
+
+      const repliesHtml = replies.map(r => {
+        const rLiked = localStorage.getItem("vp_liked_reply_" + r.id) === "1";
+        return '<div class="vp-reply-item">' +
+          '<div class="vp-comment-author">' + vpEscapeHtml(r.author_name) + '</div>' +
+          '<div class="vp-comment-text">' + vpEscapeHtml(r.content) + '</div>' +
+          '<button class="vp-action-btn ' + (rLiked ? "liked" : "") + '" onclick="vpToggleLike(\'comment_replies\', \'' + r.id + '\', ' + (r.likes_count || 0) + ', \'' + postId + '\', \'reply\')">' +
+          '♥ إعجاب (' + (r.likes_count || 0) + ')' +
+          '</button>' +
+        '</div>';
+      }).join("");
+
+      return '<div class="vp-comment-item" id="vp-comment-' + c.id + '">' +
+        '<div class="vp-comment-author">' + vpEscapeHtml(c.author_name) + '</div>' +
+        '<div class="vp-comment-text">' + vpEscapeHtml(c.content) + '</div>' +
+        '<div class="vp-comment-actions">' +
+          '<button class="vp-action-btn ' + (liked ? "liked" : "") + '" onclick="vpToggleLike(\'comments\', \'' + c.id + '\', ' + (c.likes_count || 0) + ', \'' + postId + '\', \'comment\')">' +
+          '♥ إعجاب (' + (c.likes_count || 0) + ')' +
+          '</button>' +
+          '<button class="vp-action-btn" onclick="vpToggleReplyBox(\'' + c.id + '\')">' +
+          '↩ رد (' + replies.length + ')' +
+          '</button>' +
+        '</div>' +
+        '<div id="vp-reply-box-' + c.id + '" style="display:none;margin-top:8px;">' +
+          '<div class="vp-reply-form">' +
+            '<input type="text" id="vp-reply-input-' + c.id + '" class="vp-reply-input" placeholder="اكتب رداً على التعليق..." />' +
+            '<button class="vp-reply-btn" onclick="vpAddReply(\'' + c.id + '\', \'' + postId + '\')">رد</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="vp-replies-list">' + repliesHtml + '</div>' +
+      '</div>';
+    }).join("");
+  }
+                                             </script>
+  <script>
+  function vpEscapeHtml(text) {
+    const div = document.createElement("div");
+    div.textContent = text || "";
+    return div.innerHTML;
+  }
+
+  function vpToggleReplyBox(commentId) {
+    const box = document.getElementById("vp-reply-box-" + commentId);
+    if (box) {
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+  }
+
+  async function vpAddComment(postId) {
+    const input = document.getElementById("vp-comment-input-" + postId);
+    if (!input || !vpSupabase) return;
+    const content = input.value.trim();
+    if (!content) return;
+
+    const { error } = await vpSupabase.from("comments").insert([{
+      post_id: String(postId),
+      author_name: vpGetCurrentUserName(),
+      content: content
+    }]);
+
+    if (!error) {
+      input.value = "";
+      await vpLoadComments(postId);
+    }
+  }
+
+  async function vpAddReply(commentId, postId) {
+    const input = document.getElementById("vp-reply-input-" + commentId);
+    if (!input || !vpSupabase) return;
+    const content = input.value.trim();
+    if (!content) return;
+
+    const { error } = await vpSupabase.from("comment_replies").insert([{
+      comment_id: commentId,
+      author_name: vpGetCurrentUserName(),
+      content: content
+    }]);
+
+    if (!error) {
+      input.value = "";
+      await vpLoadComments(postId);
+    }
+  }
+
+  async function vpToggleLike(table, rowId, currentCount, postId, type) {
+    if (!vpSupabase) return;
+    const storageKey = "vp_liked_" + type + "_" + rowId;
+    const alreadyLiked = localStorage.getItem(storageKey) === "1";
+    const nextCount = alreadyLiked ? Math.max(0, currentCount - 1) : currentCount + 1;
+
+    const { error } = await vpSupabase
+      .from(table)
+      .update({ likes_count: nextCount })
+      .eq("id", rowId);
+
+    if (!error) {
+      if (alreadyLiked) localStorage.removeItem(storageKey);
+      else localStorage.setItem(storageKey, "1");
+      await vpLoadComments(postId);
+    }
+  }
+
+  function vpMountCommentsSection(containerId, postId) {
+    const host = document.getElementById(containerId);
+    if (!host) return;
+    host.innerHTML = '<div class="vp-comments-box">' +
+      '<div class="vp-comment-form">' +
+        '<input type="text" id="vp-comment-input-' + postId + '" class="vp-comment-input" placeholder="أضف تعليقاً..." />' +
+        '<button class="vp-comment-btn" onclick="vpAddComment(\'' + postId + '\')">إرسال</button>' +
+      '</div>' +
+      '<div id="vp-comments-list-' + postId + '"></div>' +
+    '</div>';
+    vpLoadComments(postId);
+  }
+  </script>
+
 </body>
 </html>
