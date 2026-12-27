@@ -25,12 +25,11 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Tahoma,Arial,sans-serif}
-زر، حقل إدخال ، منطقة نص ، تحديد { الخط : موروث }
-زر { المؤشر : مؤشر ؛ الحدود : 1 بكسل  صلب  متغير ( --line ) ؛ الخلفية : #164235؛ اللون : #fff؛ الحشو : 10 بكسل  14 بكسل ؛ نصف قطر الحدود : 12 بكسل }
-زر : عند التمرير { فلتر : السطوع ( 1.12 ) }
-button.primary { background : linear - gradient ( 135deg , #087653, # 15966c ) ; border : 0 }
-زر . شبح { الخلفية : شفافة ؛ اللون : متغير ( --أخضر ) }
-زر . خطر { الخلفية : #542b2b؛ لون الحدود : #814646 }
+  button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#164235;color:#fff;padding:10px 14px;border-radius:12px}
+button:hover{filter:brightness(1.12)}
+button.primary{background:linear-gradient(135deg,#087653,#15966c);border:0}
+  }
 .muted { color : var ( --muted ) }​
 . small { font-size : 12 px }
 .hidden { display : none ! important }
